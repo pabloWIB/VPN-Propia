@@ -1,0 +1,5 @@
+# Datos de cada persona: servidor y sitios
+config.local.json
+
+# Lo genera Chrome al cargar la extensión
+_metadata/

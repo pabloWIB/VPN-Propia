@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VPN Propia</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body data-state="loading">
+  <!-- Íconos Lucide (ISC) -->
+  <svg hidden>
+    <symbol id="i-power" viewBox="0 0 24 24"><path d="M12 2v10"/><path d="M18.4 6.6a9 9 0 1 1-12.77.04"/></symbol>
+    <symbol id="i-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+    <symbol id="i-left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+  </svg>
+
+  <main class="view" id="viewMain">
+    <section class="hero">
+      <p class="host" id="country">&nbsp;</p>
+      <button class="power" id="btnPower" type="button" role="switch" aria-checked="false" aria-labelledby="statusTitle">
+        <svg><use href="#i-power" /></svg>
+      </button>
+      <h1 id="statusTitle" aria-live="polite">&nbsp;</h1>
+      <p class="hint" id="statusHint">&nbsp;</p>
+      <button class="link" id="btnReload" type="button" hidden>Recargar página</button>
+    </section>
+
+    <section class="group">
+      <label class="row">
+        <span class="row-text"><span class="row-title">Usar en este sitio</span><span class="row-desc" id="currentHost"></span></span>
+        <input class="switch" type="checkbox" role="switch" id="toggleSite" />
+      </label>
+      <button class="row" type="button" data-open="viewSites">
+        <span class="row-title">Sitios sin VPN</span>
+        <span class="row-value" id="siteCount"></span>
+        <svg class="chevron"><use href="#i-right" /></svg>
+      </button>
+      <button class="row" type="button" data-open="viewServer">
+        <span class="row-title">Servidor</span>
+        <span class="row-value" id="serverSummary"></span>
+        <svg class="chevron"><use href="#i-right" /></svg>
+      </button>
+      <div class="row static">
+        <span class="row-title">Tu IP</span>
+        <span class="row-value" id="ip"></span>
+      </div>
+    </section>
+  </main>
+
+  <main class="view" id="viewSites" hidden>
+    <header class="nav">
+      <button class="back" type="button" data-back><svg><use href="#i-left" /></svg>Atrás</button>
+      <h2>Sitios sin VPN</h2>
+    </header>
+    <section class="group list" id="siteList"></section>
+    <p class="footnote">Usan siempre tu conexión normal. Para agregar otro, ábrelo y apaga «Usar en este sitio».</p>
+  </main>
+
+  <main class="view" id="viewServer" hidden>
+    <header class="nav">
+      <button class="back" type="button" data-back><svg><use href="#i-left" /></svg>Atrás</button>
+      <h2>Servidor</h2>
+    </header>
+    <form id="serverForm">
+      <section class="group">
+        <label class="row"><span class="row-title">Dirección</span><input class="field" id="host" required spellcheck="false" autocomplete="off" placeholder="100.64.0.10" pattern="[A-Za-z0-9.\-]+" title="Solo la IP o el nombre, sin http ni puerto" /></label>
+        <label class="row"><span class="row-title">Puerto</span><input class="field" id="port" type="number" required min="1" max="65535" value="3128" /></label>
+      </section>
+      <button class="link save" type="submit">Guardar</button>
+    </form>
+    <p class="footnote">Usa la dirección privada de tu servidor en Tailscale. La guía para montarlo está en el repositorio.</p>
+  </main>
+
+  <div class="toast" id="toast" role="status"></div>
+  <script src="popup.js"></script>
+</body>
+</html>

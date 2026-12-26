@@ -1,0 +1,11 @@
+services:
+  vpn-proxy:
+    image: ubuntu/squid:latest
+    container_name: vpn-proxy
+    network_mode: host
+    restart: unless-stopped
+    mem_limit: 256m
+    volumes:
+      - ./squid.conf:/etc/squid/squid.conf:ro
+    logging:
+      options: { max-size: "5m", max-file: "2" }
