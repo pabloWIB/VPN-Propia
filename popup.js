@@ -4,7 +4,7 @@ const countries = new Intl.DisplayNames(['es'], { type: 'region' });
 let activeTab = null;
 let host = '';
 let shortcut = '';
-let state = { on: false, server: null, direct: [] };
+let state = { on: false, server: null, direct: [], always: [] };
 let check = 0;
 let toastTimer = null;
 
@@ -33,16 +33,17 @@ function setStatus(name, title, hint) {
 }
 
 function render() {
-  const { on, server, direct } = state;
+  const { on, server, direct, always } = state;
+  const fixed = Boolean(host) && always.some(covers);
   const hint = on ? 'Toca para desconectar' : 'Toca para conectar';
   setStatus(on ? 'on' : 'off', on ? 'Conectada' : 'Desconectada', shortcut ? `${hint} · ${shortcut}` : hint);
   if (!server) setStatus('off', 'Falta tu servidor', 'Toca para configurarlo');
   $('btnPower').setAttribute('aria-checked', String(on));
   $('serverSummary').textContent = server ? server.host : 'Sin configurar';
 
-  $('currentHost').textContent = host || 'Abre un sitio web para elegir';
-  $('toggleSite').disabled = !host;
-  $('toggleSite').checked = Boolean(host) && !direct.some(covers);
+  $('currentHost').textContent = fixed ? `${host} · Siempre sin VPN` : host || 'Abre un sitio web para elegir';
+  $('toggleSite').disabled = !host || fixed;
+  $('toggleSite').checked = Boolean(host) && !fixed && !direct.some(covers);
   $('siteCount').textContent = direct.length;
 
   const rows = direct.map((site) => {

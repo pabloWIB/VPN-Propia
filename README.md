@@ -28,6 +28,8 @@ Está probada en Chrome para Windows. Necesita Chrome 123 o más nuevo.
 
 El ícono de la barra se ve verde cuando está conectada y gris cuando no. Si una página ya estaba abierta, recárgala después de conectar.
 
+`fiverr.com` va siempre con tu conexión normal, aunque la VPN esté conectada. No se puede cambiar desde el panel.
+
 Conviene dejar tu banco y tus cuentas de trabajo en **Sitios sin VPN**: un cambio repentino de país puede activar una revisión de seguridad.
 
 ## Qué cubre y qué no

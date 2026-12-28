@@ -2,6 +2,9 @@
 
 const LOCAL = ['<local>', '10.0.0.0/8', '172.16.0.0/12', '192.168.0.0/16', '100.64.0.0/10', '*.ts.net'];
 
+// Siempre con la conexión normal: no se puede cambiar desde el panel
+const ALWAYS_DIRECT = ['fiverr.com', 'fiverr-res.cloudinary.com'];
+
 // config.local.json es opcional y no se sube al repo: sirve para traer tus datos ya puestos
 async function getDefaults() {
   try {
@@ -37,7 +40,7 @@ async function setOn(on) {
     const { server, direct } = await getConfig();
     if (!server) throw new Error('Falta el servidor');
     const singleProxy = { scheme: 'http', host: server.host, port: server.port };
-    const bypassList = [...LOCAL, ...direct.flatMap((d) => [d, `*.${d}`])];
+    const bypassList = [...LOCAL, ...[...ALWAYS_DIRECT, ...direct].flatMap((d) => [d, `*.${d}`])];
     await chrome.proxy.settings.set({ scope: 'regular', value: { mode: 'fixed_servers', rules: { singleProxy, bypassList } } });
     // Sin esto, WebRTC puede mostrar la IP real
     await webrtc.set({ value: 'disable_non_proxied_udp' });
@@ -56,9 +59,9 @@ chrome.runtime.onMessage.addListener((msg, _sender, reply) => {
         await chrome.storage.local.set(msg.patch);
         if (await isOn()) await setOn(true);
       }
-      reply({ on: await isOn(), ...(await getConfig()) });
+      reply({ on: await isOn(), always: ALWAYS_DIRECT, ...(await getConfig()) });
     } catch (err) {
-      reply({ on: await isOn(), ...(await getConfig()), error: String(err) });
+      reply({ on: await isOn(), always: ALWAYS_DIRECT, ...(await getConfig()), error: String(err) });
     }
   })();
   return true;
@@ -70,4 +73,8 @@ chrome.commands.onCommand.addListener(async (command) => {
 
 chrome.proxy.settings.onChange.addListener(paint);
 chrome.runtime.onStartup.addListener(paint);
-chrome.runtime.onInstalled.addListener(paint);
+// Al actualizar, vuelve a aplicar la lista de sitios directos si ya estaba conectada
+chrome.runtime.onInstalled.addListener(async () => {
+  if (await isOn()) await setOn(true).catch(() => {});
+  await paint();
+});
